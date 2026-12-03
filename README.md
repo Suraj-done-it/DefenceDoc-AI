@@ -1,69 +1,52 @@
-# DefenceDoc AI
+# DefenceDoc-AI
 
-Offline-first prototype for the Promact Defence SLM assignment.
+Offline-first prototype for extracting text from public, unclassified procurement PDFs, detecting procurement acronyms, and producing source-traceable extractive summaries.
 
-## Current scope
+## Current implementation
+- `app.py`: Streamlit PDF-upload interface.
+- `src/pdf_extractor.py`: selectable text extraction from text-based PDFs with page markers.
+- `src/acronym_expander.py`: local acronym-registry lookup and contextual acronym suggestions.
+- `src/summarizer.py`: extractive sentence selection; selected sentences are taken from the source text and displayed with page references.
+- `src/slm_inference.py`: separate inference entry point for the local Qwen3-0.6B LoRA adapter.
+- `training/train_lora.py`: LoRA training script; `training/train.jsonl` is the training data.
+- `training/test_offline.py`: offline test script.
+- `data/acronyms.json`: local acronym registry.
 
-- Extract selectable text from PDFs using PyMuPDF.
-- Detect candidate acronyms from a local JSON registry.
-- Refuse to present provisional/unverified expansions as confirmed facts.
-- Produce an extractive summary by selecting source sentences and retaining page numbers.
-- Streamlit interface for PDF upload and manual acronym lookup.
+## Model status
+The Colab project directory contained a Qwen3-0.6B LoRA adapter folder at `models/defencedoc-qwen3-0.6b-lora`, including `adapter_config.json`, `adapter_model.safetensors`, tokenizer files, and checkpoint folders. The separate inference script was run successfully and printed a generated response for an Acceptance of Necessity (AoN) example.
 
-## Important implementation honesty
+This is an inference smoke test, not a formal benchmark. Do not interpret it as proof of accuracy. The Streamlit PDF workflow shown in the demo uses the local registry/context matcher and extractive summarizer; the separate SLM inference script is not claimed to be fully integrated into every Streamlit feature.
 
-This version is a **baseline prototype**, not a fine-tuned Small Language Model.
-The acronym entries in `data/acronyms.json` are provisional and must be checked
-against authoritative public defence procurement documents before being marked
-`verified`. The summariser selects verbatim sentences; it does not generate
-paraphrased summaries. OCR, table-structure recovery, model fine-tuning,
-quantisation and a fully bundled offline model are not implemented yet.
-
-## Setup
-
-Python 3.10+ recommended.
+## Run the Streamlit prototype
+Use Python 3.10+.
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# macOS/Linux:
-source .venv/bin/activate
-
 pip install -r requirements.txt
-```
-
-## Run
-
-```bash
 streamlit run app.py
 ```
 
-## Test
+Upload a text-based PDF. The interface displays detected acronyms, an extractive summary with page references, and the extracted text.
+
+## Run the local SLM inference test
+Install the dependencies listed in `training/requirements-training.txt`, then run from the project root:
 
 ```bash
-pytest -q
+python src/slm_inference.py
 ```
 
-## Data governance
+The script expects the adapter/model files at the path configured inside the script. Adjust that path if your local folder differs. The model weights may be too large for GitHub; submit them as a separate archive or provide an accessible download location if required.
 
-For each future acronym entry, record:
-- exact expansion
-- domain/context
-- source title and public URL
-- page/section reference
-- verification status
-- licence or reuse conditions
+## Evaluation
+`docs/defencedocai_test_set_100.csv` is a 100-item synthetic test set. It is a prepared test set, not a claim that all 100 cases have passed. Review expected behavior against the exact local acronym registry before reporting scores.
 
-Keep evaluation documents separate from any future training data. Do not add
-classified, personal, or sensitive records.
+No formal precision/recall/F1, expansion accuracy, hallucination rate, latency, memory, or quantisation benchmark is claimed in this submission. Record measured results only.
 
-## Planned work
+## Safety and limitations
+- Use only public, unclassified documents.
+- Verify provisional/context-derived expansions against official sources.
+- Extractive summaries can omit important context.
+- Scanned PDFs, complex tables, headers/footers, and long documents need additional validation.
+- Do not use for classified, operational, legal, safety-critical, or real procurement decisions. Human review is required.
 
-1. Source-verify acronym entries and expand the dataset.
-2. Improve PDF layout/table extraction and add OCR only if permitted/needed.
-3. Add a small open-weight model (<=3B parameters) for offline inference.
-4. Fine-tune with LoRA/QLoRA only after preparing a licensed, clean dataset.
-5. Quantise and benchmark memory, latency and quality.
-6. Build a 100-item held-out evaluation set.
-7. Add claim-level evidence checks and refusal tests.
+## AI assistance disclosure
+AI coding assistance was used for debugging guidance, code review, documentation drafting, and synthetic test-case generation. The project owner must review and be able to explain all submitted code.
