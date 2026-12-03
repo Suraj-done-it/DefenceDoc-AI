@@ -16,19 +16,54 @@ class TrainingData(Dataset):
         self.tok = tokenizer
         self.rows = [json.loads(x) for x in DATA.read_text(encoding="utf-8").splitlines() if x.strip()]
     def __len__(self): return len(self.rows)
+
     def __getitem__(self, i):
         r = self.rows[i]
-        user = r["instruction"] + "\n\nDOCUMENT TEXT:\n" + r["input"]
-        prompt = self.tok.apply_chat_template([{"role":"user","content":user}], tokenize=True,
-                                               add_generation_prompt=True, enable_thinking=False)
-        full = self.tok.apply_chat_template(
-            [{"role":"user","content":user},{"role":"assistant","content":r["output"]}],
-            tokenize=True, add_generation_prompt=False, enable_thinking=False)
-        ids = full[:MAX_LEN]
+
+        user = r["instruction"] + "\\n\\nDOCUMENT TEXT:\\n" + r["input"]
+
+        # Generate chat text without tokenization
+        prompt_text = self.tok.apply_chat_template(
+            [{"role": "user", "content": user}],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False
+        )
+
+        full_text = self.tok.apply_chat_template(
+            [
+                {"role": "user", "content": user},
+                {"role": "assistant", "content": r["output"]}
+            ],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False
+        )
+
+        # Tokenize into ordinary Python integer lists
+        prompt_ids = self.tok(
+            prompt_text, add_special_tokens=False
+        )["input_ids"]
+
+        full_ids = self.tok(
+            full_text, add_special_tokens=False
+        )["input_ids"]
+
+        prompt_ids = list(prompt_ids)
+        full_ids = list(full_ids)
+
+        ids = full_ids[:MAX_LEN]
+        prompt_len = min(len(prompt_ids), len(ids))
+
         labels = ids.copy()
-        labels[:min(len(prompt),len(labels))] = [-100] * min(len(prompt),len(labels))
-        return {"input_ids":torch.tensor(ids), "attention_mask":torch.ones(len(ids),dtype=torch.long),
-                "labels":torch.tensor(labels)}
+        labels[:prompt_len] = [-100] * prompt_len
+
+        return {
+            "input_ids": torch.tensor(ids, dtype=torch.long),
+            "attention_mask": torch.ones(len(ids), dtype=torch.long),
+            "labels": torch.tensor(labels, dtype=torch.long)
+        }
+
 
 def main():
     tok = AutoTokenizer.from_pretrained(MODEL)
