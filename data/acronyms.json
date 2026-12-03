@@ -1,0 +1,52 @@
+[
+  {
+    "acronym": "AoN",
+    "expansion": "Acceptance of Necessity",
+    "domain": "defence procurement",
+    "definition": "A procurement-stage term used in defence acquisition processes.",
+    "source_title": "",
+    "source_url": "",
+    "verification_status": "provisional",
+    "notes": "Verify against the official source document before using as a confirmed definition."
+  },
+  {
+    "acronym": "GSQR",
+    "expansion": "General Staff Qualitative Requirements",
+    "domain": "defence procurement",
+    "definition": "",
+    "source_title": "",
+    "source_url": "",
+    "verification_status": "provisional",
+    "notes": "Candidate expansion from the recruitment notice; verify against official documents."
+  },
+  {
+    "acronym": "ToT",
+    "expansion": "Transfer of Technology",
+    "domain": "defence procurement",
+    "definition": "",
+    "source_title": "",
+    "source_url": "",
+    "verification_status": "provisional",
+    "notes": "Can have other meanings outside this domain."
+  },
+  {
+    "acronym": "L1",
+    "expansion": null,
+    "domain": "defence procurement",
+    "definition": "",
+    "source_title": "",
+    "source_url": "",
+    "verification_status": "requires_context",
+    "notes": "Do not expand without enough surrounding context and a verified source."
+  },
+  {
+    "acronym": "QR",
+    "expansion": null,
+    "domain": "defence procurement",
+    "definition": "",
+    "source_title": "",
+    "source_url": "",
+    "verification_status": "requires_context",
+    "notes": "Ambiguous abbreviation; require context."
+  }
+]
